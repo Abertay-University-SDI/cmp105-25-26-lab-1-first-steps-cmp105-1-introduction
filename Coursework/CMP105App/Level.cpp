@@ -11,6 +11,16 @@ Level::Level(sf::RenderWindow& hwnd, Input& in) :
 	m_food.setRadius(5);
 	m_food.setFillColor(sf::Color::Red);
 	food();
+
+	m_eyes.setRadius(2);
+	m_eyes.setFillColor(sf::Color::White);
+
+	m_eyes2.setRadius(2);
+	m_eyes2.setFillColor(sf::Color::White);
+	m_eyes.setPosition({ m_snake.getPosition() });
+	m_eyes2.setPosition({ m_snake.getPosition() });
+	m_eyes.move({ 3, 0 });
+	m_eyes2.move({ 13, 0 });
 }
 
 // handle user input
@@ -18,18 +28,26 @@ void Level::handleInput(float dt)
 {
 	if (m_input.isKeyDown(sf::Keyboard::Scancode::D)) {
 		m_lastPressed = 3;
+		m_eyes.move({ 10, -10 });
+		m_eyes2.move({ 0,-10 });
 	}
 
 	if (m_input.isKeyDown(sf::Keyboard::Scancode::S)) {
 		m_lastPressed = 1;
+		m_eyes.move({ 0,-20 });
+		m_eyes2.move({ 0,-20 });
 	}
 
 	if (m_input.isKeyDown(sf::Keyboard::Scancode::A)) {
 		m_lastPressed = 2;
+		m_eyes.move({ 0,-10 });
+		m_eyes2.move({ -10, -10 });
 	}
 
 	if (m_input.isKeyDown(sf::Keyboard::Scancode::W)) {
 		m_lastPressed = 0;
+		m_eyes.move({ 0,20 });
+		m_eyes2.move({ 0,20 });
 	}
 
 }
@@ -54,16 +72,24 @@ void Level::update(float dt)
 	float radius = (m_snake.getRadius() + m_food.getRadius() + 10);
 	switch (m_lastPressed) {
 	case 0:
-		m_snake.move({ 0, -(m_speed * dt) }); break;
+		m_snake.move({ 0, -(m_speed * dt) }); 
+		m_eyes.move({ 0, -(m_speed * dt) });
+		m_eyes2.move({ 0, -(m_speed * dt) }); break;
 	case 1:
-		m_snake.move({ 0, (m_speed * dt) }); break;
+		m_snake.move({ 0, (m_speed * dt) });
+		m_eyes.move({ 0, (m_speed * dt) });
+		m_eyes2.move({ 0, (m_speed * dt) }); break;
+		
 	case 2:
-		m_snake.move({ -(m_speed * dt), 0 }); break;
+		m_snake.move({ -(m_speed * dt), 0 });
+		m_eyes.move({ -(m_speed * dt), 0 });
+		m_eyes2.move({ -(m_speed * dt), 0 }); break;
 	case 3:
-		m_snake.move({ (m_speed * dt), 0 }); break;
+		m_snake.move({ (m_speed * dt), 0 }); 
+		m_eyes.move({ (m_speed * dt), 0 });
+		m_eyes2.move({ (m_speed * dt), 0 }); break;
 
 	}
-
 	if (pos.x > windowSize.x || pos.x < 0) {
 		m_gameOver = true;
 		std::cout << "Game Over" << std::endl;
@@ -92,6 +118,8 @@ void Level::render()
 	beginDraw();
 	m_window.draw(m_food);
 	m_window.draw(m_snake);
+	m_window.draw(m_eyes);
+	m_window.draw(m_eyes2);
 	endDraw();
 }
 

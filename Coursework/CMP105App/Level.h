@@ -18,6 +18,8 @@ private:
 
 	// Default variables for level class.
 	sf::CircleShape m_snake;
+	sf::CircleShape m_eyes;
+	sf::CircleShape m_eyes2;
 	sf::CircleShape m_food;
 	float m_speed = 200.f;
 	int m_lastPressed;
