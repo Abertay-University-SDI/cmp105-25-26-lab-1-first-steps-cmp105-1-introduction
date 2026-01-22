@@ -7,6 +7,10 @@ Level::Level(sf::RenderWindow& hwnd, Input& in) :
 	m_snake.setRadius(10);
 	m_snake.setFillColor(sf::Color::Magenta);
 	m_snake.setPosition({ 300,300 });
+
+	m_food.setRadius(5);
+	m_food.setFillColor(sf::Color::Red);
+	food();
 }
 
 // handle user input
@@ -30,11 +34,24 @@ void Level::handleInput(float dt)
 
 }
 
+void Level::food() {
+	float x = rand() % m_window.getSize().x;
+	float y = rand() % m_window.getSize().y;
+	m_food.setPosition({x,y});
+}
+
 // Update game objects
 void Level::update(float dt)
 {
+	if (m_gameOver == true) {
+		return;
+	}
 	sf::Vector2f pos = m_snake.getPosition();
 	sf::Vector2u windowSize = m_window.getSize();
+	float xDist = (pos.x + m_snake.getRadius()) - (m_food.getPosition().x + m_food.getRadius());
+	float yDist = (pos.y + m_snake.getRadius()) - (m_food.getPosition().y + m_food.getRadius());
+	float squaredDist = (xDist * xDist) + (yDist * yDist);
+	float radius = (m_snake.getRadius() + m_food.getRadius() + 10);
 	switch (m_lastPressed) {
 	case 0:
 		m_snake.move({ 0, -(m_speed * dt) }); break;
@@ -48,17 +65,32 @@ void Level::update(float dt)
 	}
 
 	if (pos.x > windowSize.x || pos.x < 0) {
-		m_snake.setPosition({ windowSize.x * 0.5f, windowSize.y * 0.5f });
+		m_gameOver = true;
+		std::cout << "Game Over" << std::endl;
+		std::cout << "You got " << m_score << " Points!" << std::endl;
+		std::cout << "You took " << m_timer << " Seconds";
 	}
 	if (pos.y > windowSize.y || pos.y < 0) {
-		m_snake.setPosition({ windowSize.x * 0.5f, windowSize.y * 0.5f });
+		m_gameOver = true;
+		std::cout << "Game Over" << std::endl;
+		std::cout << "You got " << m_score << " Points!" << std::endl;
+		std::cout << "You took " << m_timer << " Seconds";
+
 	}
+
+	if (squaredDist < radius) {
+		food();
+		m_speed += 10;
+		m_score += 1;
+	}
+	m_timer += dt;
 }
 
 // Render level
 void Level::render()
 {
 	beginDraw();
+	m_window.draw(m_food);
 	m_window.draw(m_snake);
 	endDraw();
 }
