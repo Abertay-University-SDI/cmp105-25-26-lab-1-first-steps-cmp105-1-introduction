@@ -28,26 +28,18 @@ void Level::handleInput(float dt)
 {
 	if (m_input.isKeyDown(sf::Keyboard::Scancode::D)) {
 		m_lastPressed = 3;
-		m_eyes.move({ 10, -10 });
-		m_eyes2.move({ 0,-10 });
 	}
 
 	if (m_input.isKeyDown(sf::Keyboard::Scancode::S)) {
 		m_lastPressed = 1;
-		m_eyes.move({ 0,-20 });
-		m_eyes2.move({ 0,-20 });
 	}
 
 	if (m_input.isKeyDown(sf::Keyboard::Scancode::A)) {
 		m_lastPressed = 2;
-		m_eyes.move({ 0,-10 });
-		m_eyes2.move({ -10, -10 });
 	}
 
 	if (m_input.isKeyDown(sf::Keyboard::Scancode::W)) {
 		m_lastPressed = 0;
-		m_eyes.move({ 0,20 });
-		m_eyes2.move({ 0,20 });
 	}
 
 }
@@ -73,21 +65,29 @@ void Level::update(float dt)
 	switch (m_lastPressed) {
 	case 0:
 		m_snake.move({ 0, -(m_speed * dt) }); 
-		m_eyes.move({ 0, -(m_speed * dt) });
-		m_eyes2.move({ 0, -(m_speed * dt) }); break;
+		m_eyes.setPosition({ m_snake.getPosition() });
+		m_eyes2.setPosition({ m_snake.getPosition() }); 
+		m_eyes.move({ 0,0 });
+		m_eyes2.move({ 15,0 }); break;
 	case 1:
 		m_snake.move({ 0, (m_speed * dt) });
-		m_eyes.move({ 0, (m_speed * dt) });
-		m_eyes2.move({ 0, (m_speed * dt) }); break;
+		m_eyes.setPosition({ m_snake.getPosition() });
+		m_eyes2.setPosition({ m_snake.getPosition() });
+		m_eyes.move({ 0,15 });
+		m_eyes2.move({ 15,15 }); break;
 		
 	case 2:
 		m_snake.move({ -(m_speed * dt), 0 });
-		m_eyes.move({ -(m_speed * dt), 0 });
-		m_eyes2.move({ -(m_speed * dt), 0 }); break;
+		m_eyes.setPosition({ m_snake.getPosition() });
+		m_eyes2.setPosition({ m_snake.getPosition() });
+		m_eyes.move({ 0,13 });
+		m_eyes2.move({ 0, 5 }); break;
 	case 3:
 		m_snake.move({ (m_speed * dt), 0 }); 
-		m_eyes.move({ (m_speed * dt), 0 });
-		m_eyes2.move({ (m_speed * dt), 0 }); break;
+		m_eyes.setPosition({ m_snake.getPosition()});
+		m_eyes2.setPosition({ m_snake.getPosition() });
+		m_eyes.move({ 13, 13 });
+		m_eyes2.move({ 13,5 }); break;
 
 	}
 	if (pos.x > windowSize.x || pos.x < 0) {
