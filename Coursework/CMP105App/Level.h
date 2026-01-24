@@ -21,9 +21,13 @@ private:
 	sf::CircleShape m_eyes;
 	sf::CircleShape m_eyes2;
 	sf::CircleShape m_food;
+	sf::RectangleShape m_bar;
+	sf::RectangleShape m_prog;
 	float m_speed = 200.f;
 	int m_lastPressed;
 	int m_score = 0;
 	bool m_gameOver = false;
 	float m_timer = 0;
+	bool m_gameWon = false;
+	int m_lives = 3;
 };

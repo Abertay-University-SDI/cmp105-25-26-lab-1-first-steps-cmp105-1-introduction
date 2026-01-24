@@ -21,6 +21,16 @@ Level::Level(sf::RenderWindow& hwnd, Input& in) :
 	m_eyes2.setPosition({ m_snake.getPosition() });
 	m_eyes.move({ 3, 0 });
 	m_eyes2.move({ 13, 0 });
+
+	float x = rand() % m_window.getSize().x / 3;
+	m_bar.setPosition({ x, 0 });
+	m_bar.setSize({ x ,15 });
+	m_bar.setFillColor(sf::Color::Black);
+
+	m_prog.setPosition({ x,0 });
+	m_prog.setSize({ x - 10, 10 });
+	m_prog.setFillColor(sf::Color::Green);
+
 }
 
 // handle user input
@@ -54,6 +64,13 @@ void Level::food() {
 void Level::update(float dt)
 {
 	if (m_gameOver == true) {
+			return;
+	}
+	if (m_score > 3) {
+		m_gameWon = true;
+		std::cout << "You Won the game!" << std::endl;
+		std::cout << "It took you " << m_timer << " Seconds!";
+		m_score = -10000;
 		return;
 	}
 	sf::Vector2f pos = m_snake.getPosition();
@@ -62,19 +79,25 @@ void Level::update(float dt)
 	float yDist = (pos.y + m_snake.getRadius()) - (m_food.getPosition().y + m_food.getRadius());
 	float squaredDist = (xDist * xDist) + (yDist * yDist);
 	float radius = (m_snake.getRadius() + m_food.getRadius() + 10);
+	float xBar = windowSize.x / 3;
+	float yBar = windowSize.y / 20;
+	m_bar.setPosition({ xBar - 75, 0 });
+	m_bar.setSize({ xBar + 150 ,yBar });
+	m_prog.setPosition({ xBar - 70, 0 });
+	m_prog.setSize({ xBar + 140 ,yBar - 5 });
 	switch (m_lastPressed) {
 	case 0:
 		m_snake.move({ 0, -(m_speed * dt) }); 
 		m_eyes.setPosition({ m_snake.getPosition() });
 		m_eyes2.setPosition({ m_snake.getPosition() }); 
-		m_eyes.move({ 0,0 });
-		m_eyes2.move({ 15,0 }); break;
+		m_eyes.move({ 3,0 });
+		m_eyes2.move({ 13,0 }); break;
 	case 1:
 		m_snake.move({ 0, (m_speed * dt) });
 		m_eyes.setPosition({ m_snake.getPosition() });
 		m_eyes2.setPosition({ m_snake.getPosition() });
-		m_eyes.move({ 0,15 });
-		m_eyes2.move({ 15,15 }); break;
+		m_eyes.move({ 3,13 });
+		m_eyes2.move({ 13,13 }); break;
 		
 	case 2:
 		m_snake.move({ -(m_speed * dt), 0 });
@@ -91,17 +114,28 @@ void Level::update(float dt)
 
 	}
 	if (pos.x > windowSize.x || pos.x < 0) {
-		m_gameOver = true;
-		std::cout << "Game Over" << std::endl;
-		std::cout << "You got " << m_score << " Points!" << std::endl;
-		std::cout << "You took " << m_timer << " Seconds";
+		m_lives -= 1;
+		if (m_lives <= 0) {
+			m_gameOver = true;
+			std::cout << "Game Over" << std::endl;
+			std::cout << "You got " << m_score << " Points!" << std::endl;
+			std::cout << "You took " << m_timer << " Seconds";
+		}
+		else {
+			m_snake.setPosition({ windowSize.x * 0.5f, windowSize.y * 0.5f });
+		}
 	}
 	if (pos.y > windowSize.y || pos.y < 0) {
-		m_gameOver = true;
-		std::cout << "Game Over" << std::endl;
-		std::cout << "You got " << m_score << " Points!" << std::endl;
-		std::cout << "You took " << m_timer << " Seconds";
-
+		m_lives -= 1;
+		if (m_lives <= 0) {
+			m_gameOver = true;
+			std::cout << "Game Over" << std::endl;
+			std::cout << "You got " << m_score << " Points!" << std::endl;
+			std::cout << "You took " << m_timer << " Seconds";
+		}
+		else {
+			m_snake.setPosition({ windowSize.x * 0.5f, windowSize.y * 0.5f });
+		}
 	}
 
 	if (squaredDist < radius) {
@@ -110,12 +144,19 @@ void Level::update(float dt)
 		m_score += 1;
 	}
 	m_timer += dt;
+	if (m_gameWon == true) {
+		m_snake.setRadius(m_snake.getRadius() + 1);
+		m_eyes.setFillColor(sf::Color::Transparent);
+		m_eyes2.setFillColor(sf::Color::Transparent);
+	}
 }
 
 // Render level
 void Level::render()
 {
 	beginDraw();
+	m_window.draw(m_bar);
+	m_window.draw(m_prog);
 	m_window.draw(m_food);
 	m_window.draw(m_snake);
 	m_window.draw(m_eyes);
